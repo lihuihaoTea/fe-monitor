@@ -157,8 +157,12 @@ eventsRouter.get('/latest', async (req, res) => {
             baseParams.push(`%${urlKeyword}%`);
         }
         if (userName) {
-            baseConditions.push(`COALESCE(data->'user'->>'userName', '') LIKE ?`);
-            baseParams.push(`%${userName}%`);
+            baseConditions.push(`(
+        COALESCE(data->'user'->>'userName', '') LIKE ?
+        OR COALESCE(data->>'apiUrl', '') LIKE ?
+      )`);
+            const userLike = `%${userName}%`;
+            baseParams.push(userLike, userLike);
         }
         const cursorTs = Number(req.query.cursorTs);
         const cursorId = Number(req.query.cursorId);
