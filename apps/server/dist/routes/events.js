@@ -113,6 +113,7 @@ eventsRouter.get('/latest', async (req, res) => {
         const messageKeyword = queryString(req.query.messageKeyword);
         const urlKeyword = queryString(req.query.urlKeyword);
         const userName = queryString(req.query.userName);
+        const userId = queryString(req.query.userId);
         const limit = parseLatestLimit(req.query.limit ?? req.query.latestLimit);
         const page = parsePage(req.query.page);
         const offset = (page - 1) * limit;
@@ -164,6 +165,14 @@ eventsRouter.get('/latest', async (req, res) => {
             const userLike = `%${userName}%`;
             baseParams.push(userLike, userLike);
         }
+        if (userId) {
+            baseConditions.push(`(
+        COALESCE(data->'user'->>'userId', '') LIKE ?
+        OR visitor_id LIKE ?
+      )`);
+            const idLike = `%${userId}%`;
+            baseParams.push(idLike, idLike);
+        }
         const cursorTs = Number(req.query.cursorTs);
         const cursorId = Number(req.query.cursorId);
         const useKeyset = sortBy === 'timestamp' &&
@@ -188,6 +197,7 @@ eventsRouter.get('/latest', async (req, res) => {
         const canUseAggTotal = !messageKeyword &&
             !urlKeyword &&
             !userName &&
+            !userId &&
             !subTypeValue &&
             category !== 'performance';
         const countPromise = canUseAggTotal
@@ -231,6 +241,7 @@ eventsRouter.get('/latest', async (req, res) => {
                 messageKeyword: messageKeyword || null,
                 urlKeyword: urlKeyword || null,
                 userName: userName || null,
+                userId: userId || null,
                 sortBy,
                 sortOrder: order === 'ASC' ? 'ascend' : 'descend',
             },
