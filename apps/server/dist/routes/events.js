@@ -112,6 +112,7 @@ eventsRouter.get('/latest', async (req, res) => {
         const category = parseCategory(req.query.category);
         const messageKeyword = queryString(req.query.messageKeyword);
         const urlKeyword = queryString(req.query.urlKeyword);
+        const userName = queryString(req.query.userName);
         const limit = parseLatestLimit(req.query.limit ?? req.query.latestLimit);
         const page = parsePage(req.query.page);
         const offset = (page - 1) * limit;
@@ -155,6 +156,10 @@ eventsRouter.get('/latest', async (req, res) => {
             baseConditions.push('url LIKE ?');
             baseParams.push(`%${urlKeyword}%`);
         }
+        if (userName) {
+            baseConditions.push(`COALESCE(data->'user'->>'userName', '') LIKE ?`);
+            baseParams.push(`%${userName}%`);
+        }
         const cursorTs = Number(req.query.cursorTs);
         const cursorId = Number(req.query.cursorId);
         const useKeyset = sortBy === 'timestamp' &&
@@ -176,7 +181,11 @@ eventsRouter.get('/latest', async (req, res) => {
         if (!useKeyset) {
             listSql += ` OFFSET ${offset}`;
         }
-        const canUseAggTotal = !messageKeyword && !urlKeyword && !subTypeValue && category !== 'performance';
+        const canUseAggTotal = !messageKeyword &&
+            !urlKeyword &&
+            !userName &&
+            !subTypeValue &&
+            category !== 'performance';
         const countPromise = canUseAggTotal
             ? totalFromDailyStats(category, appId, start, end).then((value) => value == null
                 ? { total: 0, totalSource: 'unavailable' }
@@ -217,6 +226,7 @@ eventsRouter.get('/latest', async (req, res) => {
                 subType: subTypeValue || null,
                 messageKeyword: messageKeyword || null,
                 urlKeyword: urlKeyword || null,
+                userName: userName || null,
                 sortBy,
                 sortOrder: order === 'ASC' ? 'ascend' : 'descend',
             },

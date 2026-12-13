@@ -122,6 +122,7 @@ export async function fetchLatestEvents(
     url.searchParams.set('messageKeyword', params.messageKeyword);
   }
   if (params.urlKeyword) url.searchParams.set('urlKeyword', params.urlKeyword);
+  if (params.userName) url.searchParams.set('userName', params.userName);
   if (params.sortBy) url.searchParams.set('sortBy', params.sortBy);
   if (params.sortOrder) url.searchParams.set('sortOrder', params.sortOrder);
   if (params.cursorTs != null) {

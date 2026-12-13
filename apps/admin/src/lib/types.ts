@@ -146,6 +146,7 @@ export interface EventListQuery {
   subType?: string;
   messageKeyword?: string;
   urlKeyword?: string;
+  userName?: string;
   /** timestamp | value | domReady */
   sortBy?: 'timestamp' | 'value' | 'domReady';
   sortOrder?: 'ascend' | 'descend';

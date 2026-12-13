@@ -1,7 +1,7 @@
 # fe-monitor 数据库设计文档
 
 > 本文档供开发 Agent 使用，描述当前 PostgreSQL 数据库的表结构、索引、约束及业务逻辑。
-> 最后更新：2026-11-12（重建扫描移出排他锁；上报批量 UPSERT；慢查询限时释放连接）
+> 最后更新：2026-12-13（稳定性列表可按 data.user.userName 筛选）
 
 ## 连接信息
 
@@ -62,6 +62,7 @@ DATABASE_URL=postgresql://monitor:monitor@localhost:5432/fe_monitor
 - **behavior/stay**: `{ duration(ms), clickCount }`
 - **performance/fcp|lcp**: `{ value(ms) }`
 - **performance/load**: `{ value(ms), domReady(ms) }`
+- **user**（SDK `setUser` 后随任意事件写入）: `data.user = { userId, userName }`。稳定性问题列表按 `data->'user'->>'userName'` 做包含匹配（参数 `userName`），不用 `data::text` 全文字段扫描。
 
 #### 索引
 

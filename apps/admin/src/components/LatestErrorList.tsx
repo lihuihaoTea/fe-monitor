@@ -63,8 +63,10 @@ export function LatestErrorList({ title, category }: LatestErrorListProps) {
   const [subType, setSubType] = useState<string | undefined>();
   const [messageKeyword, setMessageKeyword] = useState("");
   const [urlKeyword, setUrlKeyword] = useState("");
+  const [userName, setUserName] = useState("");
   const [messageInput, setMessageInput] = useState("");
   const [urlInput, setUrlInput] = useState("");
+  const [userNameInput, setUserNameInput] = useState("");
 
   const startDate = dateRange[0].format("YYYY-MM-DD");
   const endDate = dateRange[1].format("YYYY-MM-DD");
@@ -104,6 +106,7 @@ export function LatestErrorList({ title, category }: LatestErrorListProps) {
       subType: subType || null,
       messageKeyword: messageKeyword || null,
       urlKeyword: urlKeyword || null,
+      userName: userName || null,
       cursorTs: cursor?.cursorTs ?? null,
       cursorId: cursor?.cursorId ?? null,
     }),
@@ -119,6 +122,7 @@ export function LatestErrorList({ title, category }: LatestErrorListProps) {
           subType,
           messageKeyword: messageKeyword || undefined,
           urlKeyword: urlKeyword || undefined,
+          userName: userName || undefined,
           ...(cursor
             ? { cursorTs: cursor.cursorTs, cursorId: cursor.cursorId }
             : {}),
@@ -155,10 +159,11 @@ export function LatestErrorList({ title, category }: LatestErrorListProps) {
     const timer = window.setTimeout(() => {
       setMessageKeyword(messageInput.trim());
       setUrlKeyword(urlInput.trim());
+      setUserName(userNameInput.trim());
       resetPaging();
     }, 300);
     return () => window.clearTimeout(timer);
-  }, [messageInput, urlInput]);
+  }, [messageInput, urlInput, userNameInput]);
 
   const data = listResult?.list ?? [];
   const total = listResult?.total ?? 0;
@@ -233,6 +238,18 @@ export function LatestErrorList({ title, category }: LatestErrorListProps) {
                 setSubType(value);
                 resetPaging();
               }}
+            />
+            <Input.Search
+              allowClear
+              placeholder="用户名"
+              style={{ width: 180 }}
+              value={userNameInput}
+              onChange={(e) => setUserNameInput(e.target.value)}
+              onSearch={(value) => {
+                setUserName(value.trim());
+                resetPaging();
+              }}
+              enterButton
             />
             <Input.Search
               allowClear
